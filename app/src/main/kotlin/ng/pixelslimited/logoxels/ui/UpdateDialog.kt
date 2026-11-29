@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import ng.pixelslimited.logoxels.update.Release
+import ng.pixelslimited.logoxels.update.UpdateJob
 import ng.pixelslimited.logoxels.update.Updater
 import java.io.File
 import kotlin.concurrent.thread
@@ -37,6 +38,7 @@ internal fun UpdateDialog(onClose: () -> Unit) {
     val name = remember { Updater.installedName(ctx) }
 
     fun check() {
+        UpdateJob.clearError()
         step = UpdateStep.Checking
         thread {
             step = try {
@@ -48,16 +50,8 @@ internal fun UpdateDialog(onClose: () -> Unit) {
         }
     }
 
-    fun download(rel: Release) {
-        step = UpdateStep.Downloading(0f)
-        thread {
-            step = try {
-                UpdateStep.Ready(Updater.download(ctx, rel) { step = UpdateStep.Downloading(it) })
-            } catch (e: Exception) {
-                UpdateStep.Failed(e.message ?: "Download failed")
-            }
-        }
-    }
+    // The download runs in a service and is kept in UpdateJob, so closing this dialog does not stop it.
+    fun download(rel: Release) = UpdateJob.start(ctx, rel)
 
     var started by remember { mutableStateOf(false) }
     if (!started) {
@@ -65,9 +59,14 @@ internal fun UpdateDialog(onClose: () -> Unit) {
         check()
     }
 
-    val s = step
+    val s = when {
+        UpdateJob.running -> UpdateStep.Downloading(UpdateJob.progress)
+        UpdateJob.apk != null -> UpdateStep.Ready(UpdateJob.apk!!)
+        UpdateJob.error != null -> UpdateStep.Failed(UpdateJob.error!!)
+        else -> step
+    }
     AlertDialog(
-        onDismissRequest = { if (s !is UpdateStep.Downloading) onClose() },
+        onDismissRequest = onClose,
         title = { Text("Updates", fontSize = 16.sp) },
         text = {
             Column {
@@ -80,7 +79,7 @@ internal fun UpdateDialog(onClose: () -> Unit) {
                         fontSize = 14.sp,
                     )
                     is UpdateStep.Downloading -> {
-                        Text("Downloading", fontSize = 14.sp)
+                        Text("Downloading. You can close this; the download carries on and you will get a notice when it is ready.", fontSize = 14.sp)
                         if (s.progress >= 0f) LinearProgressIndicator({ s.progress }, Modifier.fillMaxWidth())
                         else LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -104,12 +103,12 @@ internal fun UpdateDialog(onClose: () -> Unit) {
                         Updater.openInstallPermission(ctx)
                     }
                 }) { Text(if (Updater.canInstall(ctx)) "Install" else "Allow", fontSize = 14.sp) }
-                is UpdateStep.Failed -> TextButton({ check() }) { Text("Retry", fontSize = 14.sp) }
+                is UpdateStep.Failed -> TextButton({ UpdateJob.clearError(); check() }) { Text("Retry", fontSize = 14.sp) }
                 else -> Unit
             }
         },
         dismissButton = {
-            if (s !is UpdateStep.Downloading) TextButton(onClose) { Text("Close", fontSize = 14.sp) }
+            TextButton(onClose) { Text("Close", fontSize = 14.sp) }
         },
     )
 }

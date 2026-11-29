@@ -22,12 +22,17 @@ import ng.pixelslimited.logoxels.ui.Ink
 import ng.pixelslimited.logoxels.ui.Pal
 import ng.pixelslimited.logoxels.ui.uiFont
 import ng.pixelslimited.logoxels.ui.withFont
+import ng.pixelslimited.logoxels.update.scheduleUpdateWatch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ICode.start(applicationContext, BuildConfig.ICODE_ENDPOINT, BuildConfig.ICODE_TOKEN, BuildConfig.VERSION_NAME)
         enableEdgeToEdge()
+        scheduleUpdateWatch(applicationContext)
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         // First run follows the phone's light/dark setting; after that the toggle in the top bar decides.
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         Pal.dark = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("dark", night)

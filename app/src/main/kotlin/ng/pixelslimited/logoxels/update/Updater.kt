@@ -16,8 +16,8 @@ import java.security.MessageDigest
 data class Release(val build: Int, val url: String, val size: Long, val sha256: String)
 
 /**
- * Manual, opt-in updater. Nothing here runs unless the user taps "Check for updates":
- * it asks logoxels.pixelslimited.ng for the newest build, downloads the APK into app
+ * Updater. The update check runs about every 15 minutes in the background (see UpdateBackground.kt) and from
+ * "Check for updates": it asks logoxels.pixelslimited.ng for the newest build, downloads the APK into app
  * cache, checks its SHA-256, and hands it to the system installer. Android itself only
  * installs it over the existing app if it is signed with the same key.
  */
