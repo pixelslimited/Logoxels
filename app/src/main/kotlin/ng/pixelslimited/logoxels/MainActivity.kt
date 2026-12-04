@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                     LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = font),
                 ) {
                     val editor = remember { Editor() }
-                    EditorScreen(editor)
+                    ng.pixelslimited.logoxels.ui.GlassHost(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary) { EditorScreen(editor) }
                 }
             }
         }
