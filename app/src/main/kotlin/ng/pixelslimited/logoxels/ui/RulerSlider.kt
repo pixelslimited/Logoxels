@@ -54,13 +54,15 @@ fun RulerSlider(
     val finished by rememberUpdatedState(onValueChangeFinished)
     val step = (valueRange.endInclusive - valueRange.start) / steps
     var dragging by remember { mutableStateOf(false) }
-    val thumbW by animateDpAsState(if (dragging) 46.dp else 32.dp, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow), label = "thumbW")
+    var stretch by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    androidx.compose.runtime.LaunchedEffect(stretch) { if (stretch > 0f) { kotlinx.coroutines.delay(70); stretch = 0f } }
     Box(
-        modifier.fillMaxWidth().height(52.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(valueRange), valueRange, steps - 1); setProgress { t -> change(t.coerceIn(valueRange.start, valueRange.endInclusive)); true } }.pointerInput(valueRange, steps) {
+        modifier.fillMaxWidth().height(52.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(valueRange), valueRange, steps - 1); setProgress { t -> change(t.coerceIn(valueRange.start, valueRange.endInclusive)); true } }.touchState { dragging = it }.pointerInput(valueRange, steps) {
             val tickPx = 10.dp.toPx()
             var lastIdx = ((current - valueRange.start) / step).roundToInt()
             detectHorizontalDragGestures(onDragStart = { dragging = true }, onDragEnd = { dragging = false; finished?.invoke() }, onDragCancel = { dragging = false; finished?.invoke() }) { pointer, dx ->
                 pointer.consume()
+                stretch = abs(dx).coerceAtMost(16f)
                 val v = (current - dx / tickPx * step).coerceIn(valueRange.start, valueRange.endInclusive)
                 val idx = ((v - valueRange.start) / step).roundToInt()
                 if (idx != lastIdx) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); lastIdx = idx }
@@ -84,9 +86,8 @@ fun RulerSlider(
                 val h = (if (major) 26.dp.toPx() else if (i % 5 == 0) 18.dp.toPx() else 12.dp.toPx()) * (0.55f + 0.45f * fade)
                 drawLine(ink.copy(alpha = (if (major) 0.55f else 0.3f) * fade), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), strokeWidth = if (major) 2.dp.toPx() else 1.5.dp.toPx(), cap = StrokeCap.Round)
             }
-            drawLine(accent, Offset(cx, 8.dp.toPx()), Offset(cx, size.height - 8.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
         }
-        Box(Modifier.align(Alignment.Center).size(thumbW, 44.dp).glassPanel(RoundedCornerShape(22.dp), interactive = false, tint = accent.copy(alpha = 0.28f)))
+        GlassThumb(glassValueText(value, valueRange.start, valueRange.endInclusive), dragging, stretch, Modifier.glassPanel(RoundedCornerShape(50), interactive = false, tint = accent.copy(alpha = 0.28f)), Ink, Modifier.align(Alignment.Center))
     }
 }
 
