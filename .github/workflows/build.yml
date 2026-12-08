@@ -56,3 +56,13 @@ jobs:
           gh release create "build-${{ github.run_number }}" Logoxels.apk \
             --title "Logoxels build ${{ github.run_number }}" \
             --notes "Debug build of ${{ github.sha }}"
+
+      - name: Publish to pixelslimited/apps
+        continue-on-error: true
+        env:
+          APPS_TOKEN: ${{ secrets.APPS_TOKEN }}
+        run: |
+          if [ -z "$APPS_TOKEN" ]; then echo "APPS_TOKEN secret not set; skipping."; exit 0; fi
+          export GH_TOKEN="$APPS_TOKEN"
+          git clone --depth 1 "https://x-access-token:${APPS_TOKEN}@github.com/pixelslimited/apps" "$RUNNER_TEMP/apps"
+          "$RUNNER_TEMP/apps/scripts/publish.sh" logoxels "build-${{ github.run_number }}" Logoxels.apk "$(git log -1 --pretty=%s)"
