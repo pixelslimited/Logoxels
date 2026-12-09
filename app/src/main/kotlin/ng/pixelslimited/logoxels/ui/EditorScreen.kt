@@ -604,6 +604,15 @@ private fun EditorCanvas(ed: Editor) {
                 drawCircle(Color.White, 13f, rh)
                 drawCircle(Accent, 13f, rh, style = Stroke(width = 3f))
                 drawCircle(Accent, 4f, rh)
+                ed.edgeHandles()?.let { (t, l) ->
+                    val rt = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
+                    for ((p, horiz) in listOf(t to true, l to false)) {
+                        val sz = if (horiz) Size(32f, 16f) else Size(16f, 32f)
+                        val o = Offset(p.x - sz.width / 2, p.y - sz.height / 2)
+                        drawRoundRect(Color.White, o, sz, rt)
+                        drawRoundRect(Accent, o, sz, rt, style = Stroke(width = 3f))
+                    }
+                }
                 ed.skewHandles()?.let { (a, b) ->
                     for (p in listOf(a, b)) {
                         val d = CPath().apply { moveTo(p.x, p.y - 13f); lineTo(p.x + 13f, p.y); lineTo(p.x, p.y + 13f); lineTo(p.x - 13f, p.y); close() }

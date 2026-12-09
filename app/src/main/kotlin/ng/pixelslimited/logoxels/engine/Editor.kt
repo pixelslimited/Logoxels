@@ -578,6 +578,18 @@ class Editor {
         else -> Offset(b.left, b.bottom)
     }
 
+    private fun anchorOf(b: RectF, h: Int): Offset = when (h) {
+        4 -> Offset(b.centerX(), b.bottom)
+        5 -> Offset(b.right, b.centerY())
+        else -> corner(b, (h + 2) % 4)
+    }
+
+    /** Screen positions of the edge resize handles: middle of the top edge (height) and of the left edge (width). */
+    fun edgeHandles(): Pair<Offset, Offset>? {
+        val b = selectionBox() ?: return null
+        return toScreen(b.centerX(), b.top) to toScreen(b.left, b.centerY())
+    }
+
     /** Screen position of the rotation handle that floats above the selection, or null. */
     fun rotateHandle(): Offset? {
         val b = selectionBox() ?: return null
@@ -647,6 +659,17 @@ class Editor {
                 }
             }
             val rh = rotateHandle()
+            edgeHandles()?.let { (et, el) ->
+                val dt = (et - screen).getDistance()
+                val dl = (el - screen).getDistance()
+                val dr = if (rh != null) (rh - screen).getDistance() else Float.MAX_VALUE
+                if (minOf(dt, dl) <= handleRadius && minOf(dt, dl) <= dr) {
+                    handle = if (dt <= dl) 4 else 5
+                    origBox = RectF(box)
+                    origSel = selectedItems().map { it.copy() }
+                    return Mode.RESIZE
+                }
+            }
             if (rh != null && (rh - screen).getDistance() <= handleRadius) {
                 origSel = selectedItems().map { it.copy() }
                 rotCenter = Offset(box.centerX(), box.centerY())
@@ -1819,11 +1842,15 @@ class Editor {
 
     private fun dragResize(doc: Offset) {
         if (!pushed) { pushUndo(); pushed = true }
-        val grab = corner(origBox, handle)
-        val anchor = corner(origBox, (handle + 2) % 4)
+        val anchor = anchorOf(origBox, handle)
+        val grab = when (handle) {
+            4 -> Offset(anchor.x, origBox.top)
+            5 -> Offset(origBox.left, anchor.y)
+            else -> corner(origBox, handle)
+        }
         var sx = if (grab.x == anchor.x) 1f else (doc.x - anchor.x) / (grab.x - anchor.x)
         var sy = if (grab.y == anchor.y) 1f else (doc.y - anchor.y) / (grab.y - anchor.y)
-        if (lockRatio) {
+        if (lockRatio && handle < 4) {
             val s = if (abs(sx) > abs(sy)) sx else sy
             sx = s
             sy = s
@@ -1836,7 +1863,7 @@ class Editor {
         val rx = sx
         val ry = sy
         noteTransform { b ->
-            val an = corner(b, (hd + 2) % 4)
+            val an = anchorOf(b, hd)
             Matrix().apply { setScale(rx, ry, an.x, an.y) }
         }
         touch()
