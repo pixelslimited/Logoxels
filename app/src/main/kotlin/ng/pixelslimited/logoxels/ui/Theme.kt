@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -17,24 +16,17 @@ internal object Pal {
     var dark by mutableStateOf(false)
 }
 
-// Golden-ratio palette from the blue hue: Main (S80 B70), Splash accent (hue -137.5, S80 B95), Light (S31 B81), Dark (S80 B27).
-// Dark and Light are the two base tones, Splash is the one accent, Main is the brand blue.
-private val GMain = Color(0xFF246DB2)
-private val GMainOnDark = Color(0xFF61ACF2)
-private val GLight = Color(0xFF8FAFCF)
-private val GDark = Color(0xFF0E2A45)
-/** The one splash accent (lime). Use sparingly: highlights and "new" marks only. */
-internal val Splash: Color = Color(0xFFCCF230)
-internal val Ink: Color get() = if (Pal.dark) oklch(0.965f, 0.003f, 265f) else GDark
-internal val Muted: Color get() = if (Pal.dark) lerp(GLight, Color.White, 0.15f) else lerp(GDark, GLight, 0.45f)
-internal val Accent: Color get() = if (Pal.dark) GMainOnDark else GMain
+// Set in OKLCH so the neutral steps are evenly spaced and the blue reads equally bright in both themes.
+internal val Ink: Color get() = if (Pal.dark) oklch(0.965f, 0.003f, 265f) else oklch(0.210f, 0.030f, 265f)
+internal val Muted: Color get() = if (Pal.dark) oklch(0.700f, 0.015f, 265f) else oklch(0.520f, 0.018f, 265f)
+internal val Accent: Color get() = if (Pal.dark) oklch(0.740f, 0.160f, 245f) else oklch(0.580f, 0.190f, 255f)
 // Dark depth: canvas back, then panels, then bars, each a step lighter.
-internal val Back: Color get() = if (Pal.dark) GDark else lerp(Color.White, GLight, 0.16f)
-internal val PanelBg: Color get() = if (Pal.dark) lerp(GDark, GLight, 0.10f) else lerp(Color.White, GLight, 0.05f)
-internal val Bar: Color get() = if (Pal.dark) lerp(GDark, GLight, 0.20f) else Color.White
-internal val SelBg: Color get() = if (Pal.dark) lerp(GDark, GMain, 0.45f) else lerp(Color.White, GLight, 0.40f)
+internal val Back: Color get() = if (Pal.dark) oklch(0.170f, 0.025f, 265f) else oklch(0.945f, 0.004f, 230f)
+internal val PanelBg: Color get() = if (Pal.dark) oklch(0.215f, 0.028f, 265f) else oklch(0.985f, 0.003f, 250f)
+internal val Bar: Color get() = if (Pal.dark) oklch(0.275f, 0.028f, 265f) else Color.White
+internal val SelBg: Color get() = if (Pal.dark) oklch(0.330f, 0.070f, 250f) else oklch(0.950f, 0.040f, 250f)
 /** Lines are see-through ink, so they read the same on every surface. */
-internal val Line: Color get() = if (Pal.dark) Color.White.copy(alpha = 0.16f) else GDark.copy(alpha = 0.16f)
+internal val Line: Color get() = if (Pal.dark) Color.White.copy(alpha = 0.16f) else oklch(0.210f, 0.030f, 265f, 0.16f)
 
 /**
  * Interface font. Century Gothic is a licensed font and cannot be shipped with the app, so the build
