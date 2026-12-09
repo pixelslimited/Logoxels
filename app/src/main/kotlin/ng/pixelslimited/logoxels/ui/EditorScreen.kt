@@ -1907,6 +1907,7 @@ private fun QBtn(g: G, label: String, enabled: Boolean = true, active: Boolean =
             .padding(horizontal = 6.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Box(Modifier.size(width = 16.dp, height = 3.dp).clip(RoundedCornerShape(2.dp)).background(if (active) Splash else Color.Transparent))
         Glyph(g, tint)
         Text(label, fontSize = 12.sp, color = tint, maxLines = 1)
     }

@@ -20,6 +20,8 @@ internal object Pal {
 internal val Ink: Color get() = if (Pal.dark) oklch(0.965f, 0.003f, 265f) else oklch(0.210f, 0.030f, 265f)
 internal val Muted: Color get() = if (Pal.dark) oklch(0.700f, 0.015f, 265f) else oklch(0.520f, 0.018f, 265f)
 internal val Accent: Color get() = if (Pal.dark) oklch(0.740f, 0.160f, 245f) else oklch(0.580f, 0.190f, 255f)
+/** The one splash accent (golden-ratio accent, hue -137.5 from the blue): only the active-tool marker. */
+internal val Splash: Color = Color(0xFFCCF230)
 // Dark depth: canvas back, then panels, then bars, each a step lighter.
 internal val Back: Color get() = if (Pal.dark) oklch(0.170f, 0.025f, 265f) else oklch(0.945f, 0.004f, 230f)
 internal val PanelBg: Color get() = if (Pal.dark) oklch(0.215f, 0.028f, 265f) else oklch(0.985f, 0.003f, 250f)
