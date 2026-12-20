@@ -121,6 +121,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
@@ -1742,6 +1743,7 @@ private fun CombinePanel(ed: Editor) {
 /** A number box that applies its value when the keyboard is dismissed with Done or the box loses focus. */
 @Composable
 private fun NumField(label: String, value: Float, modifier: Modifier, clearAfter: Boolean = false, onCommit: (Float) -> Unit) {
+    val focus = LocalFocusManager.current
     fun fmt(v: Float) = if (v == v.roundToInt().toFloat()) v.roundToInt().toString() else String.format(java.util.Locale.US, "%.1f", v)
     var text by remember(value) { mutableStateOf(fmt(value)) }
     fun commit() {
@@ -1756,7 +1758,7 @@ private fun NumField(label: String, value: Float, modifier: Modifier, clearAfter
         textStyle = TextStyle(fontSize = 16.sp, color = Ink),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { commit() }),
+        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
     )
 }
 
@@ -1974,6 +1976,7 @@ private fun QuickBar(ed: Editor, modifier: Modifier, onStyle: () -> Unit, onVect
                         QBtn(G.Clip, "Clip") { ed.clipToTop() }
                         QBtn(G.Unclip, "Unclip", ed.canUnclip) { ed.unclip() }
                     }
+                    "size" -> SizeFields(ed)
                     "dist" -> {
                         QBtn(G.DistH, "Horizontal") { ed.distribute(true) }
                         QBtn(G.DistV, "Vertical") { ed.distribute(false) }
@@ -1984,6 +1987,7 @@ private fun QuickBar(ed: Editor, modifier: Modifier, onStyle: () -> Unit, onVect
                 if (ed.textInSelection() != null) QBtn(G.Text, "Edit text") { ed.tool = Tool.TEXT }
                 if (ed.selectedItems().singleOrNull()?.image != null) QBtn(G.Trace, "Vectorize", onClick = onVectorize)
                 QBtn(G.Style, "Style", onClick = onStyle)
+                QBtn(G.Size, "Size", active = open == "size") { pick("size") }
                 QBtn(G.AlignL, "Align", active = open == "align") { pick("align") }
                 QBtn(G.Move, "Nudge", active = open == "nudge") { pick("nudge") }
                 QBtn(G.RotR, "Rotate", active = open == "rotate") { pick("rotate") }
@@ -2003,6 +2007,19 @@ private fun QuickBar(ed: Editor, modifier: Modifier, onStyle: () -> Unit, onVect
             }
         }
     }
+}
+
+/** Width, height and position of the selection, typed in from the quick access bar. */
+@Composable
+private fun SizeFields(ed: Editor) {
+    val r = ed.selectionRect()
+    val m = Modifier.width(88.dp).padding(horizontal = 3.dp)
+    NumField("W", r?.width() ?: 0f, m) { ed.setSelectionRect(null, null, it, null) }
+    QBtn(if (ed.lockRatio) G.Lock else G.Unlock, "Ratio", active = ed.lockRatio) { ed.lockRatio = !ed.lockRatio }
+    NumField("H", r?.height() ?: 0f, m) { ed.setSelectionRect(null, null, null, it) }
+    QDivider()
+    NumField("X", r?.left ?: 0f, m) { ed.setSelectionRect(it, null, null, null) }
+    NumField("Y", r?.top ?: 0f, m) { ed.setSelectionRect(null, it, null, null) }
 }
 
 /** Shown after a long-press on an artboard. */

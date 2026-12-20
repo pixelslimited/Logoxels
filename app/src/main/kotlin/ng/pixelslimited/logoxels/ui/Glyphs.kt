@@ -25,7 +25,7 @@ import kotlin.math.sin
 enum class G { Select, Rect, Oval, Polygon, Star, Line, Undo, Redo, Union, Minus, Intersect, Exclude, Style, Arrange, Corner, Pen, Knife, Layers, Nodes, Scissors, Grid, Text, Library, Trace, Eyedropper, Artboard, Sketch, Theme,
     AlignL, AlignC, AlignR, AlignT, AlignM, AlignB, RotL, RotR, FlipH, FlipV, ToFront, Forward, Backward, ToBack,
     Group, Ungroup, Clip, Unclip, DistH, DistV, Dup, SelAll, Trash, Move, Check,
-    Eye, EyeOff, Lock, Unlock, Grip, Close, Copy, Paste, Zoom, ArrL, ArrR, ArrU, ArrD, Builder }
+    Eye, EyeOff, Lock, Unlock, Grip, Close, Copy, Paste, Zoom, ArrL, ArrR, ArrU, ArrD, Builder, Size }
 
 private fun ngon(n: Int, inner: Float, w: Float): Path = Path().apply {
     val c = w / 2f
@@ -292,6 +292,11 @@ fun Glyph(g: G, tint: Color, modifier: Modifier = Modifier) {
                 ln(.32f, .5f, .68f, .5f); ln(.32f, .66f, .68f, .66f)
             }
             G.Close -> { ln(.26f, .26f, .74f, .74f, .1f); ln(.74f, .26f, .26f, .74f, .1f) }
+            G.Size -> {
+                box(.14f, .5f, .36f, .36f)
+                ln(.5f, .5f, .84f, .16f)
+                ln(.6f, .16f, .84f, .16f); ln(.84f, .16f, .84f, .4f)
+            }
             G.Grip -> {
                 for (cx in listOf(.36f, .64f)) {
                     for (cy in listOf(.24f, .5f, .76f)) drawCircle(tint, w * .07f, pt(cx, cy))
