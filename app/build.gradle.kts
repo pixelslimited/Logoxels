@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "ng.pixelslimited.logoxels"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // CI passes -PbuildNumber so every release has a higher versionCode than the last.
         val build = (project.findProperty("buildNumber") as String?)?.toIntOrNull() ?: 1
         versionCode = build
