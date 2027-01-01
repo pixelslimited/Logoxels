@@ -87,7 +87,7 @@ fun RulerSlider(
                 drawLine(ink.copy(alpha = (if (major) 0.55f else 0.3f) * fade), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), strokeWidth = if (major) 2.dp.toPx() else 1.5.dp.toPx(), cap = StrokeCap.Round)
             }
         }
-        GlassThumb(glassValueText(value, valueRange.start, valueRange.endInclusive), dragging, stretch, Modifier.glassPanel(RoundedCornerShape(50), interactive = false, tint = accent.copy(alpha = 0.28f)), Ink, Modifier.align(Alignment.Center))
+        GlassThumb(glassValueText(value, valueRange.start, valueRange.endInclusive), dragging, stretch, Modifier.glassPanel(RoundedCornerShape(50), interactive = false, tint = accent.copy(alpha = 0.28f)), Ink, Modifier.align(Alignment.Center), value = value)
     }
 }
 

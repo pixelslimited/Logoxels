@@ -1172,6 +1172,7 @@ private fun ColorDialog(initial: Int, onDone: (Int) -> Unit, onDismiss: () -> Un
     val top = Color(android.graphics.Color.HSVToColor(floatArrayOf(h, s, 1f)))
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.popIn(),
         confirmButton = { TextButton({ onDone(color) }) { Text("Use", fontSize = 14.sp) } },
         dismissButton = { TextButton(onDismiss) { Text("Cancel", fontSize = 14.sp) } },
         text = {
